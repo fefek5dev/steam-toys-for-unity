@@ -12,15 +12,13 @@ namespace SteamToys.Editor.InventorySystem
 {
     /// <summary>
     /// Downloads the icons of item definitions from <see cref="ItemDef.IconUrl"/> and <see cref="ItemDef.IconUrlLarge"/>
-    /// into <see cref="ROOT"/>, in folders following each URL from the name of its site, e.g.
+    /// into <see cref="InventorySettings.IconsFolder"/>, in folders following each URL from the name of its site, e.g.
     /// <c>https://mygames.dev/steam/Tires/Gold.png</c> to <c>Icons/mygames/steam/Tires/Gold.png</c>, and sets
     /// <see cref="ItemDef.Icon"/> and <see cref="ItemDef.IconLarge"/> to them.
     /// </summary>
     public static class ItemIconDownloader
     {
         #region Constants
-
-        public const string ROOT = "Assets/Resources/Steam/Items/Icons";
 
         private const string UNDO_NAME = "Download Icons";
         private const string PROGRESS_TITLE = "Downloading Item Icons";
@@ -66,8 +64,20 @@ namespace SteamToys.Editor.InventorySystem
                     return (url, path);
                 }));
 
-                // One import for all the files written.
-                AssetDatabase.Refresh();
+                // One import for all the files written, in this process: an import worker that is already running could
+                // still have the previous icons folder, and IconPostprocessor would skip the files.
+                var importMode = AssetDatabase.ActiveRefreshImportMode;
+
+                AssetDatabase.ActiveRefreshImportMode = AssetDatabase.RefreshImportMode.InProcess;
+
+                try
+                {
+                    AssetDatabase.Refresh();
+                }
+                finally
+                {
+                    AssetDatabase.ActiveRefreshImportMode = importMode;
+                }
 
                 foreach (var (url, path) in results)
                     if (path != null)
@@ -87,14 +97,14 @@ namespace SteamToys.Editor.InventorySystem
             var failed = urls.Count - paths.Count;
 
             if (failed == 0)
-                Debug.Log($"Download Icons: downloaded {paths.Count} icon(s) into {ROOT}.");
+                Debug.Log($"Download Icons: downloaded {paths.Count} icon(s) into {InventorySettings.IconsFolder}.");
             else
                 Debug.LogWarning($"Download Icons: downloaded {paths.Count} icon(s), {failed} failed (see the warnings above).");
         }
 
         /// <summary>
-        /// The project path of the icon at <paramref name="url"/>: <see cref="ROOT"/>, the name of the site, then the
-        /// folders and file of the URL. Null when the URL is not a valid http(s) URL.
+        /// The project path of the icon at <paramref name="url"/>: <see cref="InventorySettings.IconsFolder"/>, the
+        /// name of the site, then the folders and file of the URL. Null when the URL is not a valid http(s) URL.
         /// </summary>
         public static string GetAssetPath(string url, string contentType = null)
         {
@@ -115,7 +125,7 @@ namespace SteamToys.Editor.InventorySystem
             if (string.IsNullOrEmpty(Path.GetExtension(segments[last])))
                 segments[last] += GetExtension(contentType);
 
-            return string.Join("/", new[] { ROOT, Sanitize(GetSiteName(uri.Host)) }.Concat(segments));
+            return string.Join("/", new[] { InventorySettings.IconsFolder, Sanitize(GetSiteName(uri.Host)) }.Concat(segments));
         }
 
         /// <summary>
@@ -237,13 +247,14 @@ namespace SteamToys.Editor.InventorySystem
             return sprite;
         }
 
-        /// <summary>Imports the files first written under <see cref="ROOT"/> as single sprites.</summary>
+        /// <summary>Imports the files first written under <see cref="InventorySettings.IconsFolder"/> as single sprites.</summary>
         internal sealed class IconPostprocessor : AssetPostprocessor
         {
             private void OnPreprocessTexture()
             {
                 // Only on the first import, so changes made in the inspector stay.
-                if (!assetPath.StartsWith(ROOT + "/", StringComparison.Ordinal) || !assetImporter.importSettingsMissing)
+                if (!assetImporter.importSettingsMissing ||
+                    !assetPath.StartsWith(InventorySettings.IconsFolder + "/", StringComparison.Ordinal))
                     return;
 
                 var importer = (TextureImporter)assetImporter;

@@ -55,8 +55,8 @@ namespace SteamToys.Editor.InventorySystem
         private const string DOWNLOAD_ICONS_BUTTON_TEXT = "Download Icons";
 
         private const string DOWNLOAD_ICONS_BUTTON_TOOLTIP =
-            "Downloads the icons of the selected definitions from their URLs into " + ItemIconDownloader.ROOT +
-            ", in folders following each URL, and sets Icon and Icon Large to them.";
+            "Downloads the icons of the selected definitions from their URLs into the Icons Folder of Project " +
+            "Settings > Steam Toys > Inventory, in folders following each URL, and sets Icon and Icon Large to them.";
 
         // The shapes Steam asks for: 200x200 for the icon, 350x200 for the large one, until a sprite is set.
         private const float ICON_ASPECT = 1;

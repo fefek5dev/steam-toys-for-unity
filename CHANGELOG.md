@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Project Settings > Steam Toys > Inventory, with the Icons Folder that Download Icons keeps the icons in and the
+  icon warnings compare with. It is kept in `ProjectSettings/SteamInventorySettings.asset` and defaults to the folder
+  used so far, `Assets/Resources/Steam/Items/Icons`. Set it to a folder outside Resources to keep the icons out of
+  `Resources.LoadAll` and builds. Icons already downloaded are not moved.
+
+### Removed
+
+- `ItemIconDownloader.ROOT`, replaced by `InventorySettings.IconsFolder`.
+
 ## [0.13.0] - 2026-11-27
 
 ### Added

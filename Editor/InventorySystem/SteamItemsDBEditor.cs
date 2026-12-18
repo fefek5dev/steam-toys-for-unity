@@ -172,8 +172,8 @@ namespace SteamToys.Editor.InventorySystem
 
             buttons.Add(new InspectorButtonElement(DownloadAllIcons, "Download All Icons")
             {
-                tooltip = $"Downloads the icons of every definition of the DB from their URLs into {ItemIconDownloader.ROOT}, " +
-                          "in folders following each URL, and sets their Icon and Icon Large to them.",
+                tooltip = "Downloads the icons of every definition of the DB from their URLs into the Icons Folder of " +
+                          "Project Settings > Steam Toys > Inventory, in folders following each URL, and sets their Icon and Icon Large to them.",
                 style = { flexGrow = 1 }
             });
 
